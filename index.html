@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DriveWise USA">
+<meta name="theme-color" content="#0a1628">
+<meta name="description" content="U.S. Driver License Practice Test – 5 languages, multiple states">
+<title>DriveWise USA – Driver License Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Sans+3:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#0a1628; --blue:#1a3a6b; --blue2:#24508f;
+  --gold:#f0b429; --gold2:#d99e1e;
+  --red:#c0392b;  --green:#1a7a4a;
+  --white:#f8f4eb; --gray:#7a8499; --light:#e8e0d0; --card:#ffffff;
+  --shadow:0 4px 24px rgba(10,22,40,.22);
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Source Sans 3',sans-serif;background:var(--navy);color:var(--white);
+  min-height:100vh;min-height:-webkit-fill-available;overflow-x:hidden;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(255,255,255,.022) 39px,rgba(255,255,255,.022) 40px),
+    repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(255,255,255,.022) 39px,rgba(255,255,255,.022) 40px)}
+
+/* ── HEADER ───────────────────────────────────────────────── */
+header{
+  background:var(--blue);border-bottom:3px solid var(--gold);
+  padding:12px 18px;padding-top:calc(12px + var(--st));
+  padding-left:calc(18px + var(--sl));padding-right:calc(18px + var(--sr));
+  display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hdr-logo{font-size:1.6rem;flex-shrink:0}
+.hdr-txt{flex:1;min-width:0}
+.hdr-txt h1{font-family:'Oswald',sans-serif;font-size:clamp(.9rem,4vw,1.2rem);
+  font-weight:700;color:var(--white);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-txt p{font-size:clamp(.6rem,2.6vw,.75rem);color:var(--gold);
+  letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.lang-select{background:rgba(255,255,255,.1);border:1.5px solid rgba(240,180,41,.4);
+  color:var(--white);padding:6px 10px;border-radius:7px;font-family:'Source Sans 3',sans-serif;
+  font-size:.78rem;cursor:pointer;-webkit-appearance:none;appearance:none}
+.lang-select:focus{outline:none;border-color:var(--gold)}
+
+/* ── SCREENS ──────────────────────────────────────────────── */
+.screen{padding:20px 16px calc(20px + var(--sb));
+  padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr));
+  max-width:680px;margin:0 auto}
+
+/* ── HOME SCREEN ──────────────────────────────────────────── */
+.home-hero{text-align:center;padding:28px 0 20px}
+.home-hero h2{font-family:'Oswald',sans-serif;font-size:clamp(1.4rem,6vw,2rem);
+  font-weight:700;color:var(--gold);line-height:1.1;margin-bottom:8px}
+.home-hero p{font-size:clamp(.82rem,3.2vw,.95rem);color:var(--light);line-height:1.5}
+
+.states-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.state-card{background:var(--blue);border:1.5px solid rgba(240,180,41,.2);
+  border-radius:14px;padding:18px 14px;cursor:pointer;
+  transition:border-color .15s,background .15s;position:relative;overflow:hidden;
+  -webkit-user-select:none;user-select:none}
+.state-card:active{background:var(--blue2);border-color:var(--gold)}
+.state-card.coming-soon{opacity:.55;cursor:default}
+.state-emoji{font-size:2rem;display:block;margin-bottom:8px}
+.state-name{font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;
+  color:var(--white);margin-bottom:3px}
+.state-sub{font-size:.7rem;color:var(--gray);text-transform:uppercase;letter-spacing:.06em}
+.state-badge{position:absolute;top:10px;right:10px;background:var(--gold);color:var(--navy);
+  font-family:'Oswald',sans-serif;font-size:.58rem;font-weight:700;
+  padding:2px 7px;border-radius:3px;text-transform:uppercase;letter-spacing:.06em}
+.state-badge.soon{background:var(--gray);color:var(--white)}
+
+/* ── SETUP SCREEN ─────────────────────────────────────────── */
+.setup-card{background:var(--blue);border:1px solid rgba(240,180,41,.22);
+  border-radius:16px;padding:24px 18px;box-shadow:var(--shadow)}
+.setup-card h2{font-family:'Oswald',sans-serif;font-size:clamp(1.1rem,5vw,1.4rem);
+  color:var(--gold);margin-bottom:6px}
+.setup-card>p{font-size:.86rem;color:var(--light);line-height:1.5;margin-bottom:22px}
+.back-btn{background:transparent;border:none;color:var(--gray);font-size:.82rem;
+  cursor:pointer;padding:0 0 16px;display:flex;align-items:center;gap:5px;
+  font-family:'Source Sans 3',sans-serif}
+.back-btn:active{color:var(--white)}
+
+.opt-row{margin-bottom:20px}
+.opt-row label{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--gold);margin-bottom:8px;font-weight:600}
+#q-count-display{font-family:'Oswald',sans-serif;font-size:2.2rem;color:var(--gold);
+  text-align:center;font-weight:700;line-height:1;margin-bottom:8px}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:99px;
+  background:rgba(255,255,255,.15);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;
+  border-radius:50%;background:var(--gold);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.range-labels{display:flex;justify-content:space-between;font-size:.65rem;color:var(--gray);margin-top:6px}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cat-btn{background:rgba(255,255,255,.05);border:1.5px solid rgba(240,180,41,.22);
+  border-radius:10px;padding:10px;color:var(--light);font-size:.8rem;
+  font-family:'Source Sans 3',sans-serif;cursor:pointer;text-align:left;line-height:1.2;
+  -webkit-user-select:none;user-select:none;transition:all .15s}
+.cat-btn.selected{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:600}
+.stats-row{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.stat-box{flex:1;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 4px;text-align:center}
+.stat-box .sv{font-family:'Oswald',sans-serif;font-size:1.3rem;color:var(--gold);font-weight:700}
+.stat-box .sl{font-size:.58rem;text-transform:uppercase;color:var(--gray);letter-spacing:.05em;margin-top:2px}
+.btn-start{width:100%;margin-top:22px;padding:16px;background:var(--gold);color:var(--navy);
+  font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;border:none;border-radius:12px;cursor:pointer;min-height:52px;
+  -webkit-user-select:none;user-select:none;transition:opacity .15s}
+.btn-start:active{opacity:.85}
+
+/* ── QUIZ SCREEN ──────────────────────────────────────────── */
+.progress-wrap{background:rgba(255,255,255,.08);border-radius:99px;height:6px;
+  margin-bottom:8px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),#ffe066);
+  border-radius:99px;transition:width .4s ease}
+.progress-meta{display:flex;justify-content:space-between;font-size:.75rem;
+  color:var(--gray);margin-bottom:14px}
+.progress-meta b{color:var(--gold)}
+.q-card{background:var(--card);color:var(--navy);border-radius:16px;
+  padding:20px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.q-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--gold),#ffd966)}
+.q-meta{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.q-num{font-family:'Oswald',sans-serif;font-size:.7rem;font-weight:600;
+  color:var(--gray);text-transform:uppercase;letter-spacing:.1em}
+.q-cat-tag{font-size:.66rem;background:var(--light);color:var(--blue);
+  border-radius:5px;padding:2px 8px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.q-text-main{font-size:clamp(.92rem,3.7vw,1.05rem);font-weight:600;color:var(--navy);
+  line-height:1.45;margin-bottom:18px}
+
+.opts-list{list-style:none;display:flex;flex-direction:column;gap:9px}
+.opt-btn{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;
+  padding:12px 14px;border-radius:10px;border:2px solid #d8d0c4;background:#fdfaf5;
+  cursor:pointer;transition:border-color .15s,background .15s;
+  font-family:'Source Sans 3',sans-serif;min-height:50px;
+  -webkit-user-select:none;user-select:none}
+.opt-btn:active:not(:disabled){border-color:var(--blue);background:#eef2fb}
+.opt-letter{display:flex;align-items:center;justify-content:center;width:24px;height:24px;
+  min-width:24px;border-radius:50%;background:var(--light);color:var(--blue);
+  font-family:'Oswald',sans-serif;font-size:.72rem;font-weight:700;
+  transition:all .15s;margin-top:1px}
+.opt-content{flex:1}
+.opt-main{font-size:clamp(.83rem,3.3vw,.92rem);color:#1a202c;font-weight:600;line-height:1.35}
+.opt-btn.correct{border-color:var(--green)!important;background:#e6f7ef!important}
+.opt-btn.correct .opt-letter{background:var(--green);color:#fff}
+.opt-btn.wrong{border-color:var(--red)!important;background:#fdecea!important}
+.opt-btn.wrong .opt-letter{background:var(--red);color:#fff}
+.opt-btn:disabled{cursor:default}
+.feedback-box{margin-top:14px;border-radius:10px;padding:12px 14px;
+  font-size:clamp(.78rem,3.1vw,.86rem);line-height:1.55;display:none}
+.feedback-box.show{display:block}
+.feedback-box.ok{background:#e6f7ef;border-left:4px solid var(--green);color:#155832}
+.feedback-box.ko{background:#fdecea;border-left:4px solid var(--red);color:#7b1313}
+.btn-next{width:100%;margin-top:12px;padding:15px;background:var(--blue);color:#fff;
+  font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;letter-spacing:.06em;
+  text-transform:uppercase;border:none;border-radius:10px;cursor:pointer;
+  display:none;min-height:50px;-webkit-user-select:none;user-select:none;transition:opacity .15s}
+.btn-next:active{opacity:.85}
+.btn-next.show{display:block}
+
+/* ── RESULTS SCREEN ───────────────────────────────────────── */
+.results-card{background:var(--blue);border:1px solid rgba(240,180,41,.28);
+  border-radius:16px;padding:28px 18px;box-shadow:var(--shadow);text-align:center}
+.result-icon{font-size:2.8rem;margin-bottom:8px}
+.result-verdict{font-family:'Oswald',sans-serif;font-size:clamp(1.4rem,5.5vw,1.9rem);
+  font-weight:700;color:var(--gold);margin-bottom:5px}
+.result-sub{font-size:.86rem;color:var(--light);margin-bottom:22px;line-height:1.4}
+.score-circle{width:110px;height:110px;border-radius:50%;margin:0 auto 20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:4px solid var(--gold);background:rgba(240,180,41,.1)}
+.score-pct{font-family:'Oswald',sans-serif;font-size:2rem;font-weight:700;color:var(--gold);line-height:1}
+.score-lbl{font-size:.65rem;text-transform:uppercase;color:var(--gray);letter-spacing:.08em}
+.results-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:22px}
+.rg-item{background:rgba(255,255,255,.06);border-radius:10px;padding:10px 4px}
+.rg-val{font-family:'Oswald',sans-serif;font-size:1.4rem;font-weight:700}
+.rg-val.green{color:#52d48a}.rg-val.red{color:#f87171}
+.rg-lbl{font-size:.6rem;text-transform:uppercase;color:var(--gray);letter-spacing:.04em;margin-top:2px}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-review{flex:1;min-width:120px;background:transparent;border:1.5px solid var(--gold);
+  color:var(--gold);padding:12px;border-radius:10px;font-family:'Oswald',sans-serif;
+  font-size:.88rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  cursor:pointer;min-height:48px;-webkit-user-select:none;user-select:none;transition:all .15s}
+.btn-review:active{background:var(--gold);color:var(--navy)}
+.btn-restart{flex:1;min-width:120px;background:var(--gold);color:var(--navy);padding:12px;
+  border:none;border-radius:10px;font-family:'Oswald',sans-serif;font-size:.88rem;
+  font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;min-height:48px;
+  -webkit-user-select:none;user-select:none;transition:opacity .15s}
+.btn-restart:active{opacity:.85}
+.review-section{margin-top:24px;display:none;text-align:left}
+.review-section.show{display:block}
+.review-section h3{font-family:'Oswald',sans-serif;font-size:.95rem;color:var(--gold);margin-bottom:12px}
+.review-item{background:var(--card);color:var(--navy);border-radius:10px;
+  padding:13px 14px;margin-bottom:9px;border-left:4px solid transparent}
+.review-item.ok{border-color:var(--green)}.review-item.ko{border-color:var(--red)}
+.review-q{font-weight:600;font-size:clamp(.8rem,3.2vw,.88rem);margin-bottom:6px;line-height:1.35}
+.review-ans{font-size:clamp(.73rem,2.9vw,.8rem)}
+.review-ans .ca{color:var(--green);font-weight:600}.review-ans .wa{color:var(--red);font-weight:600}
+
+/* ── COMING SOON ──────────────────────────────────────────── */
+.cs-card{background:var(--blue);border:1px solid rgba(240,180,41,.2);border-radius:16px;
+  padding:40px 20px;text-align:center;box-shadow:var(--shadow)}
+.cs-icon{font-size:3rem;margin-bottom:12px}
+.cs-title{font-family:'Oswald',sans-serif;font-size:1.5rem;color:var(--gold);margin-bottom:8px}
+.cs-sub{font-size:.88rem;color:var(--light);line-height:1.5;margin-bottom:24px}
+
+/* ── INSTALL HINT ─────────────────────────────────────────── */
+.install-hint{margin-top:16px;background:rgba(240,180,41,.1);
+  border:1px solid rgba(240,180,41,.22);border-radius:10px;padding:11px 13px;
+  font-size:.76rem;color:var(--light);line-height:1.5;text-align:center;display:none}
+.install-hint b{color:var(--gold)}
+
+/* ── iPad ─────────────────────────────────────────────────── */
+@media(min-width:540px){
+  .states-grid{grid-template-columns:1fr 1fr 1fr}
+  .cat-grid{grid-template-columns:1fr 1fr 1fr}
+  .q-card{padding:24px 24px}
+}
+@media(min-width:700px){
+  .states-grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-logo">🚗</div>
+  <div class="hdr-txt">
+    <h1>DriveWise USA</h1>
+    <p id="hdr-sub">Driver License Practice</p>
+  </div>
+  <div class="hdr-right">
+    <select class="lang-select" id="lang-select">
+      <option value="en">🇺🇸 EN</option>
+      <option value="it">🇮🇹 IT</option>
+      <option value="es">🇪🇸 ES</option>
+      <option value="pt">🇧🇷 PT</option>
+      <option value="fr">🇫🇷 FR</option>
+    </select>
+  </div>
+</header>
+
+<!-- ══ HOME ══════════════════════════════════════════════ -->
+<div id="home-screen" class="screen">
+  <div class="home-hero">
+    <h2 id="home-title">Choose a State</h2>
+    <p id="home-sub">Select your state to start practicing</p>
+  </div>
+  <div class="states-grid" id="states-grid">
+    <!-- populated by JS -->
+  </div>
+  <div class="install-hint" id="install-hint">
+    💡 <b>Add to Home Screen!</b> Tap Share ⬆️ in Safari → "Add to Home Screen".
+  </div>
+</div>
+
+<!-- ══ SETUP ══════════════════════════════════════════════ -->
+<div id="setup-screen" class="screen" style="display:none">
+  <button class="back-btn" id="back-to-home">← Back</button>
+  <div class="setup-card">
+    <h2 id="setup-title">Configure Test</h2>
+    <p id="setup-sub">Choose questions and topics</p>
+    <div class="opt-row">
+      <label id="lbl-num-q">Number of questions</label>
+      <div id="q-count-display">10</div>
+      <input type="range" id="q-slider" min="5" max="50" step="5" value="10">
+      <div class="range-labels"><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45</span><span>50</span></div>
+    </div>
+    <div class="opt-row">
+      <label id="lbl-cat">Category</label>
+      <div class="cat-grid" id="cat-grid">
+        <button class="cat-btn selected" data-cat="all" id="cat-all">🔀 All</button>
+        <button class="cat-btn" data-cat="signs"   id="cat-signs">🚦 Signs</button>
+        <button class="cat-btn" data-cat="laws"    id="cat-laws">📋 Laws</button>
+        <button class="cat-btn" data-cat="safety"  id="cat-safety">🛡️ Safety</button>
+        <button class="cat-btn" data-cat="alcohol" id="cat-alcohol">🍺 DUI</button>
+        <button class="cat-btn" data-cat="license" id="cat-license">🪪 License</button>
+      </div>
+    </div>
+    <button class="btn-start" id="btn-start">▶ Start</button>
+    <div class="stats-row">
+      <div class="stat-box"><div class="sv" id="stat-total">50</div><div class="sl" id="stat-total-lbl">Official Qs</div></div>
+      <div class="stat-box"><div class="sv">80%</div><div class="sl" id="stat-pass-lbl">To pass</div></div>
+      <div class="stat-box"><div class="sv" id="stat-real">40/50</div><div class="sl" id="stat-real-lbl">Real exam</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUIZ ═══════════════════════════════════════════════ -->
+<div id="quiz-screen" class="screen" style="display:none">
+  <div class="progress-wrap"><div class="progress-fill" id="prog-fill"></div></div>
+  <div class="progress-meta">
+    <span id="prog-label">Question 1 of 10</span>
+    <span>✅ <b id="score-run">0</b> <span id="correct-lbl">correct</span></span>
+  </div>
+  <div class="q-card">
+    <div class="q-meta">
+      <span class="q-num" id="q-num-lbl">Q1</span>
+      <span class="q-cat-tag" id="q-cat-lbl">–</span>
+    </div>
+    <div class="q-text-main" id="q-main"></div>
+    <ul class="opts-list" id="opts-list"></ul>
+    <div class="feedback-box" id="feedback-box"></div>
+    <button class="btn-next" id="btn-next">Next →</button>
+  </div>
+</div>
+
+<!-- ══ RESULTS ════════════════════════════════════════════ -->
+<div id="results-screen" class="screen" style="display:none">
+  <div class="results-card">
+    <div class="result-icon" id="res-icon">🎉</div>
+    <div class="result-verdict" id="res-verdict">PASSED!</div>
+    <div class="result-sub" id="res-sub"></div>
+    <div class="score-circle">
+      <div class="score-pct" id="res-pct">–</div>
+      <div class="score-lbl">Score</div>
+    </div>
+    <div class="results-grid">
+      <div class="rg-item"><div class="rg-val" id="res-tot">–</div><div class="rg-lbl" id="res-tot-lbl">Total</div></div>
+      <div class="rg-item"><div class="rg-val green" id="res-ok">–</div><div class="rg-lbl" id="res-ok-lbl">Correct</div></div>
+      <div class="rg-item"><div class="rg-val red"   id="res-ko">–</div><div class="rg-lbl" id="res-ko-lbl">Wrong</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-review"  id="btn-review">📋 Review</button>
+      <button class="btn-restart" id="btn-restart">↩ New Test</button>
+    </div>
+    <div class="review-section" id="review-section">
+      <h3 id="review-title-lbl">📋 Answer Review</h3>
+    </div>
+  </div>
+</div>
+
+<!-- ══ COMING SOON ════════════════════════════════════════ -->
+<div id="cs-screen" class="screen" style="display:none">
+  <button class="back-btn" id="back-from-cs">← Back</button>
+  <div class="cs-card">
+    <div class="cs-icon">🚧</div>
+    <div class="cs-title" id="cs-title">Coming Soon</div>
+    <div class="cs-sub" id="cs-sub">Questions for this state are being prepared.</div>
+    <button class="btn-restart" id="cs-back-btn" style="max-width:220px;margin:0 auto">← Back</button>
+  </div>
+</div>
+
+<!-- ══ DATA FILES (load on demand via JS) ════════════════ -->
+<script src="i18n/ui.js"></script>
+<script>
+// ══════════════════════════════════════════════════════════
+//  APP STATE
+// ══════════════════════════════════════════════════════════
+let lang       = localStorage.getItem('dw_lang') || 'en';
+let activeState= null;
+let quiz       = [], current = 0, score = 0, userAnswers = [];
+
+// ── Available states ──────────────────────────────────────
+const STATES = [
+  { id:'fl', nameEn:'Florida',    emoji:'🌴', available:true  },
+  { id:'ca', nameEn:'California', emoji:'🌞', available:false },
+  { id:'tx', nameEn:'Texas',      emoji:'⭐', available:false },
+  { id:'ny', nameEn:'New York',   emoji:'🗽', available:false },
+  { id:'va', nameEn:'Virginia',   emoji:'🏛️', available:false },
+];
+
+const CAT_IDS = ['signs','laws','safety','alcohol','license'];
+
+// ── Helpers ───────────────────────────────────────────────
+const t    = key => (UI_STRINGS[lang] || UI_STRINGS.en)[key] || key;
+const fmt  = (key,...vals) => { let s=t(key); vals.forEach((v,i)=>{ s=s.replace(`{${['cur','tot','pct'][i]}}`,v);}); return s; };
+const $    = id  => document.getElementById(id);
+const show = id  => { $(id).style.display='block'; window.scrollTo(0,0); };
+const hide = id  => { $(id).style.display='none'; };
+
+// ══════════════════════════════════════════════════════════
+//  LANGUAGE
+// ══════════════════════════════════════════════════════════
+function applyLang() {
+  $('lang-select').value = lang;
+  $('hdr-sub').textContent    = t('appSubtitle');
+  $('home-title').textContent = t('chooseState');
+  $('home-sub').textContent   = t('chooseStateSub');
+
+  // setup screen
+  $('lbl-num-q').textContent  = t('numQuestions');
+  $('lbl-cat').textContent    = t('selectCategory');
+  $('cat-all').textContent    = t('allCategories');
+  $('cat-signs').textContent  = t('catSigns');
+  $('cat-laws').textContent   = t('catLaws');
+  $('cat-safety').textContent = t('catSafety');
+  $('cat-alcohol').textContent= t('catAlcohol');
+  $('cat-license').textContent= t('catLicense');
+  $('btn-start').textContent  = t('startBtn');
+  $('stat-total-lbl').textContent = t('stats50');
+  $('stat-pass-lbl').textContent  = t('stats80');
+  $('stat-real-lbl').textContent  = t('statsReal');
+  $('back-to-home').textContent   = t('backHome');
+
+  // results
+  $('res-tot-lbl').textContent    = t('total');
+  $('res-ok-lbl').textContent     = t('correctLbl');
+  $('res-ko-lbl').textContent     = t('wrongLbl');
+  $('btn-review').textContent     = t('reviewBtn');
+  $('btn-restart').textContent    = t('newTestBtn');
+  $('review-title-lbl').textContent = t('reviewTitle');
+  $('correct-lbl').textContent    = t('correct');
+  $('btn-next').textContent       = t('nextBtn');
+
+  // coming soon
+  $('cs-title').textContent = t('comingSoon');
+  $('cs-sub').textContent   = t('comingSoonSub');
+  $('back-from-cs').textContent = t('backHome');
+  $('cs-back-btn').textContent  = t('backHome');
+
+  // install hint
+  $('install-hint').innerHTML = t('installHint');
+
+  // rebuild states grid with new language
+  buildStatesGrid();
+}
+
+$('lang-select').addEventListener('change', e => {
+  lang = e.target.value;
+  localStorage.setItem('dw_lang', lang);
+  applyLang();
+});
+
+// ══════════════════════════════════════════════════════════
+//  HOME – states grid
+// ══════════════════════════════════════════════════════════
+function buildStatesGrid() {
+  const grid = $('states-grid');
+  grid.innerHTML = '';
+  STATES.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'state-card' + (s.available ? '' : ' coming-soon');
+    div.innerHTML = `
+      <span class="state-emoji">${s.emoji}</span>
+      <div class="state-name">${s.nameEn}</div>
+      <div class="state-sub">${s.available ? (window.STATE_DATA?.[s.id]?.examInfo ? `${window.STATE_DATA[s.id].examInfo.total} Qs` : '50 Qs') : '...'}</div>
+      ${s.available ? `<div class="state-badge">✓ Ready</div>` : `<div class="state-badge soon">Soon</div>`}`;
+    if (s.available) div.addEventListener('click', () => selectState(s.id));
+    else div.addEventListener('click', () => showComingSoon(s));
+    grid.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  STATE SELECTION + LAZY LOAD
+// ══════════════════════════════════════════════════════════
+function selectState(stateId) {
+  if (window.STATE_DATA?.[stateId]) {
+    openSetup(stateId);
+  } else {
+    // lazy-load the state data file
+    const script = document.createElement('script');
+    script.src = `data/${stateId}.js`;
+    script.onload  = () => openSetup(stateId);
+    script.onerror = () => showComingSoon(STATES.find(s=>s.id===stateId));
+    document.head.appendChild(script);
+  }
+}
+
+function openSetup(stateId) {
+  activeState = stateId;
+  const sd = window.STATE_DATA[stateId];
+  $('setup-title').textContent = `${STATES.find(s=>s.id===stateId)?.emoji} ${sd.nameEn || stateId.toUpperCase()}`;
+  $('setup-sub').textContent = t('numQuestions');
+  $('stat-total').textContent = sd.examInfo?.total || 50;
+  $('stat-real').textContent  = `${sd.examInfo?.toPass||40}/${sd.examInfo?.total||50}`;
+  // cap slider max to available questions
+  const max = Math.min(50, sd.questions.length);
+  $('q-slider').max = max;
+  $('q-slider').value = Math.min(parseInt($('q-slider').value), max);
+  $('q-count-display').textContent = $('q-slider').value;
+  hide('home-screen');
+  show('setup-screen');
+}
+
+function showComingSoon(state) {
+  hide('home-screen'); hide('setup-screen');
+  show('cs-screen');
+}
+
+// ══════════════════════════════════════════════════════════
+//  SETUP
+// ══════════════════════════════════════════════════════════
+$('q-slider').addEventListener('input', () => {
+  $('q-count-display').textContent = $('q-slider').value;
+});
+
+$('cat-grid').addEventListener('click', e => {
+  const btn = e.target.closest('.cat-btn');
+  if (!btn) return;
+  const cat = btn.dataset.cat;
+  if (cat === 'all') {
+    document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+  } else {
+    $('cat-all').classList.remove('selected');
+    btn.classList.toggle('selected');
+    if (!document.querySelector('.cat-btn.selected')) $('cat-all').classList.add('selected');
+  }
+});
+
+$('back-to-home').addEventListener('click', () => { hide('setup-screen'); show('home-screen'); });
+
+$('btn-start').addEventListener('click', () => {
+  const n = parseInt($('q-slider').value);
+  const sd = window.STATE_DATA[activeState];
+  const selCats = [...document.querySelectorAll('.cat-btn.selected')].map(b=>b.dataset.cat);
+  const useAll  = selCats.includes('all');
+  let pool = useAll ? [...sd.questions] : sd.questions.filter(q=>selCats.includes(q.cat));
+  if (!pool.length) pool = [...sd.questions];
+  for (let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  quiz = pool.slice(0, Math.min(n, pool.length));
+  current = 0; score = 0; userAnswers = [];
+  hide('setup-screen');
+  show('quiz-screen');
+  renderQ();
+});
+
+// ══════════════════════════════════════════════════════════
+//  QUIZ
+// ══════════════════════════════════════════════════════════
+const CAT_LABEL_KEYS = {
+  signs:'catSigns', laws:'catLaws', safety:'catSafety', alcohol:'catAlcohol', license:'catLicense'
+};
+
+function renderQ() {
+  const q = quiz[current];
+  $('prog-fill').style.width = ((current/quiz.length)*100)+'%';
+  $('prog-label').textContent = fmt('questionOf', current+1, quiz.length);
+  $('score-run').textContent  = score;
+  $('correct-lbl').textContent = t('correct');
+  $('q-num-lbl').textContent  = 'Q'+(current+1);
+  $('q-cat-lbl').textContent  = t(CAT_LABEL_KEYS[q.cat]||'') || q.cat;
+  $('q-main').textContent     = q.q[lang] || q.q.en;
+
+  const list = $('opts-list');
+  list.innerHTML = '';
+  ['A','B','C','D'].forEach((ltr,i) => {
+    if (i >= q.options.length) return;
+    const li = document.createElement('li');
+    const txt = q.options[i][lang] || q.options[i].en;
+    li.innerHTML = `<button class="opt-btn" data-idx="${i}">
+      <span class="opt-letter">${ltr}</span>
+      <span class="opt-content"><span class="opt-main">${txt}</span></span>
+    </button>`;
+    list.appendChild(li);
+  });
+  list.querySelectorAll('.opt-btn').forEach(b =>
+    b.addEventListener('click', ()=>selectAnswer(parseInt(b.dataset.idx)))
+  );
+
+  const fb = $('feedback-box');
+  fb.className = 'feedback-box'; fb.textContent = '';
+  const nb = $('btn-next');
+  nb.className = 'btn-next';
+  nb.textContent = (current === quiz.length-1) ? t('resultsBtn') : t('nextBtn');
+}
+
+function selectAnswer(idx) {
+  const q = quiz[current];
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  const btns = document.querySelectorAll('.opt-btn');
+  const isRight = idx === q.correct;
+  btns[q.correct].classList.add('correct');
+  if (!isRight) btns[idx].classList.add('wrong');
+  if (isRight) score++;
+  userAnswers.push({qIdx:current, chosen:idx, correct:isRight});
+  $('score-run').textContent = score;
+
+  const fb = $('feedback-box');
+  fb.className = 'feedback-box show '+(isRight?'ok':'ko');
+  const xpl = q.x[lang] || q.x.en;
+  fb.innerHTML = `<b>${isRight ? t('wellDone') : t('wrongAns')}</b><br>${xpl}`;
+  $('btn-next').classList.add('show');
+  setTimeout(()=>fb.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+
+$('btn-next').addEventListener('click', () => {
+  current++;
+  if (current >= quiz.length) { showResults(); return; }
+  renderQ();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+// ══════════════════════════════════════════════════════════
+//  RESULTS
+// ══════════════════════════════════════════════════════════
+function showResults() {
+  hide('quiz-screen');
+  show('results-screen');
+  const total = quiz.length;
+  const pct   = Math.round((score/total)*100);
+  const pass  = pct >= 80;
+  $('res-icon').textContent    = pass ? '🎉' : '📚';
+  $('res-verdict').textContent = pass ? t('passed') : t('failed');
+  $('res-sub').textContent     = pass ? fmt('passedSub','','',pct) : fmt('failedSub','','',pct);
+  $('res-pct').textContent     = pct+'%';
+  $('res-tot').textContent     = total;
+  $('res-ok').textContent      = score;
+  $('res-ko').textContent      = total-score;
+  $('res-tot-lbl').textContent = t('total');
+  $('res-ok-lbl').textContent  = t('correctLbl');
+  $('res-ko-lbl').textContent  = t('wrongLbl');
+  $('btn-review').textContent  = t('reviewBtn');
+  $('btn-restart').textContent = t('newTestBtn');
+  $('review-title-lbl').textContent = t('reviewTitle');
+  buildReview();
+}
+
+function buildReview() {
+  const sec = $('review-section');
+  while(sec.children.length>1) sec.removeChild(sec.lastChild);
+  userAnswers.forEach(a => {
+    const q = quiz[a.qIdx];
+    const div = document.createElement('div');
+    div.className = 'review-item '+(a.correct?'ok':'ko');
+    const chosen  = q.options[a.chosen][lang] || q.options[a.chosen].en;
+    const correct = q.options[q.correct][lang] || q.options[q.correct].en;
+    const qText   = q.q[lang] || q.q.en;
+    div.innerHTML = `<div class="review-q">${qText}</div>
+      <div class="review-ans">${a.correct
+        ? `<span class="ca">✅ ${t('yourAnswer')}: ${chosen}</span>`
+        : `<span class="wa">❌ ${t('yourAnswer')}: ${chosen}</span><br><span class="ca">✅ ${t('correctAnswer')}: ${correct}</span>`
+      }</div>`;
+    sec.appendChild(div);
+  });
+}
+
+$('btn-review').addEventListener('click', () => {
+  const sec = $('review-section');
+  sec.classList.toggle('show');
+  if (sec.classList.contains('show')) setTimeout(()=>sec.scrollIntoView({behavior:'smooth'}),100);
+});
+
+$('btn-restart').addEventListener('click', () => {
+  hide('results-screen');
+  $('review-section').classList.remove('show');
+  show('home-screen');
+  activeState = null;
+});
+
+$('back-from-cs').addEventListener('click', () => { hide('cs-screen'); show('home-screen'); });
+$('cs-back-btn').addEventListener('click',  () => { hide('cs-screen'); show('home-screen'); });
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
+if (isIOS) $('install-hint').style.display = 'block';
+
+// Pre-load Florida data (it's the only available state)
+(function loadFL(){
+  const s = document.createElement('script');
+  s.src = 'data/fl.js';
+  s.onload = () => { buildStatesGrid(); };
+  document.head.appendChild(s);
+})();
+
+applyLang();
+</script>
+</body>
+</html>
